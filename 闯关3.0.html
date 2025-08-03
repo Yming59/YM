@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>闯关挑战</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            width: 95%;
+            max-width: 800px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin: 20px auto;
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            margin: 10px 0 15px;
+            font-size: 2.2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1:after {
+            content: "";
+            display: block;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #1a2a6c, transparent);
+            margin: 10px auto 0;
+        }
+        
+        .subtitle {
+            color: #b21f1f;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .progress-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 15px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #1a2a6c, #b21f1f);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .level-display {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .level {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            background: #e0e0e0;
+            color: #555;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            flex: 1;
+            max-width: 40px;
+        }
+        
+        .level:before {
+            content: "";
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: #1a2a6c;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        .level:nth-child(1):before { content: "语文"; }
+        .level:nth-child(2):before { content: "数学"; }
+        .level:nth-child(3):before { content: "英语"; }
+        .level:nth-child(4):before { content: "物理"; }
+        .level:nth-child(5):before { content: "化学"; }
+        .level:nth-child(6):before { content: "生物"; }
+        .level:nth-child(7):before { content: "真心"; }
+        
+        .level.active {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(26, 42, 108, 0.4);
+        }
+        
+        .level.completed {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .question-container {
+            padding: 15px;
+            margin: 15px 0;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .question-container:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1a2a6c, #b21f1f);
+        }
+        
+        .subject {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .question {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .option {
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-weight: 500;
+            border: 2px solid transparent;
+            position: relative;
+            padding-left: 45px;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        
+        .option:before {
+            content: "A";
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 25px;
+            height: 25px;
+            background: #1a2a6c;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .option:nth-child(2):before { content: "B"; }
+        .option:nth-child(3):before { content: "C"; }
+        .option:nth-child(4):before { content: "D"; }
+        
+        .option.selected {
+            background: #d1e7ff;
+            border-color: #1a2a6c;
+            color: #1a2a6c;
+            transform: translateY(-2px);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(26, 42, 108, 0.4);
+            position: relative;
+            overflow: hidden;
+            display: block;
+            width: 100%;
+            max-width: 250px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .btn:after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 20px;
+            height: 200%;
+            background: rgba(255,255,255,0.3);
+            transform: rotate(30deg);
+            transition: all 0.6s;
+        }
+        
+        .btn:hover:after {
+            left: 120%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(26, 42, 108, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .result {
+            display: none;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: 15px;
+            animation: fadeIn 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1a2a6c, #b21f1f);
+        }
+        
+        .final-score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #b21f1f;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .final-score:after {
+            content: "";
+            display: block;
+            width: 50%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #1a2a6c, transparent);
+            margin: 10px auto 0;
+        }
+        
+        .message {
+            font-size: 1.5rem;
+            margin: 15px 0;
+            color: #333;
+            min-height: 50px;
+        }
+        
+        .emoji {
+            font-size: 3.5rem;
+            margin: 15px 0;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 10px 0;
+            min-height: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .footer {
+            margin-top: 15px;
+            color: #777;
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+        
+        .floating {
+            position: absolute;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.7;
+            z-index: -1;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+        
+        .floating:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            font-size: 1.8rem;
+            color: rgba(255,255,255,0.3);
+        }
+        
+        .floating:nth-child(2) {
+            top: 20%;
+            right: 10%;
+            font-size: 2.5rem;
+            color: rgba(255,255,255,0.2);
+        }
+        
+        .floating:nth-child(3) {
+            bottom: 30%;
+            left: 10%;
+            font-size: 2rem;
+            color: rgba(255,255,255,0.25);
+        }
+        
+        .floating:nth-child(4) {
+            bottom: 20%;
+            right: 5%;
+            font-size: 1.8rem;
+            color: rgba(255,255,255,0.3);
+        }
+        
+        /* 手机横屏优化 */
+        @media (min-width: 480px) {
+            .options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .level {
+                max-width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+            
+            .level:before {
+                top: -18px;
+                font-size: 0.75rem;
+            }
+            
+            .question {
+                font-size: 1.2rem;
+            }
+        }
+        
+        /* 平板及以上优化 */
+        @media (min-width: 768px) {
+            .container {
+                padding: 30px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+                margin: 15px 0 20px;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+                margin-bottom: 25px;
+            }
+            
+            .level {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+                max-width: none;
+            }
+            
+            .level:before {
+                top: -20px;
+                font-size: 0.8rem;
+            }
+            
+            .question {
+                font-size: 1.3rem;
+            }
+            
+            .btn {
+                max-width: 300px;
+                padding: 14px 35px;
+                font-size: 1.1rem;
+            }
+            
+            .final-score {
+                font-size: 4.5rem;
+            }
+            
+            .message {
+                font-size: 1.7rem;
+            }
+            
+            .emoji {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 浮动装饰元素 -->
+    <div class="floating">❓</div>
+    <div class="floating">📚</div>
+    <div class="floating">🔬</div>
+    <div class="floating">🧪</div>
+    
+    <div class="container">
+        <h1>闯关挑战</h1>
+        <div class="subtitle">Nice to meet you！</div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+        
+        <div class="level-display">
+            <div class="level active" id="level-1">1</div>
+            <div class="level" id="level-2">2</div>
+            <div class="level" id="level-3">3</div>
+            <div class="level" id="level-4">4</div>
+            <div class="level" id="level-5">5</div>
+            <div class="level" id="level-6">6</div>
+            <div class="level" id="level-7">7</div>
+        </div>
+        
+        <div class="question-container" id="question-container">
+            <div class="subject" id="subject">语文</div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="error" id="error"></div>
+            <button class="btn" id="submit-btn">提交答案</button>
+        </div>
+        
+        <div class="result" id="result">
+            <div class="emoji" id="result-emoji">🎉</div>
+            <div class="message" id="result-message"></div>
+            <div class="final-score" id="final-score">0分</div>
+            <button class="btn" id="restart-btn">再玩一次</button>
+        </div>
+        
+        <div class="footer">
+            很高兴遇到你！
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据 - 难度递增（语文最简单，生物最难）
+        const gameData = [
+            // 语文 - 最简单
+            {
+                subject: "语文",
+                question: "成语'画蛇添足'比喻做了多余的事，反而不恰当。这个成语出自哪个历史故事？",
+                options: ["《史记》", "《战国策》", "《左传》", "《汉书》"],
+                answer: 1
+            },
+            // 数学 - 稍难
+            {
+                subject: "数学",
+                question: "已知直角三角形两条直角边分别为3cm和4cm，那么斜边长为多少？",
+                options: ["5cm", "6cm", "7cm", "12cm"],
+                answer: 0
+            },
+            // 英语 - 中等难度
+            {
+                subject: "英语",
+                question: "下列哪个短语表示'立即，马上'的意思？",
+                options: ["In no time", "For the time being", "From time to time", "At times"],
+                answer: 0
+            },
+            // 物理 - 较难
+            {
+                subject: "物理",
+                question: "在真空中，两个点电荷之间的相互作用力与什么无关？",
+                options: ["电荷的电量", "电荷之间的距离", "介质的性质", "电荷的正负"],
+                answer: 2
+            },
+            // 化学 - 难
+            {
+                subject: "化学",
+                question: "下列物质中，属于纯净物的是？",
+                options: ["空气", "海水", "蒸馏水", "石油"],
+                answer: 2
+            },
+            // 生物 - 最难
+            {
+                subject: "生物",
+                question: "下列哪项是细胞进行有氧呼吸的主要场所？",
+                options: ["叶绿体", "细胞核", "线粒体", "液泡"],
+                answer: 2
+            },
+            // 情感题
+            {
+                subject: "真心话",
+                question: "我喜欢你，可以做我女朋友吗？",
+                options: ["是", "否"],
+                answer: 0,
+                special: true
+            }
+        ];
+
+        // 游戏状态
+        let currentLevel = 0;
+        let score = 0;
+        let selectedOption = null;
+        
+        // DOM元素
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const subjectElement = document.getElementById('subject');
+        const errorElement = document.getElementById('error');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultElement = document.getElementById('result');
+        const resultMessage = document.getElementById('result-message');
+        const finalScoreElement = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress');
+        const levelElements = document.querySelectorAll('.level');
+        const emojiElement = document.getElementById('result-emoji');
+        
+        // 初始化游戏
+        function initGame() {
+            currentLevel = 0;
+            score = 0;
+            selectedOption = null;
+            updateLevelDisplay();
+            loadQuestion();
+            resultElement.style.display = 'none';
+            progressBar.style.width = '0%';
+        }
+        
+        // 加载题目
+        function loadQuestion() {
+            const questionData = gameData[currentLevel];
+            subjectElement.textContent = questionData.subject;
+            questionElement.textContent = questionData.question;
+            
+            // 清空选项容器
+            optionsElement.innerHTML = '';
+            
+            // 创建选项
+            questionData.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                
+                optionElement.addEventListener('click', () => {
+                    // 移除之前选中的选项
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // 选中当前选项
+                    optionElement.classList.add('selected');
+                    selectedOption = index;
+                    errorElement.textContent = '';
+                });
+                
+                optionsElement.appendChild(optionElement);
+            });
+            
+            // 更新进度条
+            progressBar.style.width = `${(currentLevel / (gameData.length - 1)) * 100}%`;
+            
+            // 更新当前关卡显示
+            updateLevelDisplay();
+        }
+        
+        // 更新关卡显示
+        function updateLevelDisplay() {
+            levelElements.forEach((level, index) => {
+                level.classList.remove('active', 'completed');
+                
+                if (index === currentLevel) {
+                    level.classList.add('active');
+                } else if (index < currentLevel) {
+                    level.classList.add('completed');
+                }
+            });
+        }
+        
+        // 提交答案
+        function submitAnswer() {
+            if (selectedOption === null) {
+                errorElement.textContent = '请选择一个选项！';
+                return;
+            }
+            
+            const questionData = gameData[currentLevel];
+            const isCorrect = selectedOption === questionData.answer;
+            
+            if (isCorrect) {
+                // 计算得分（前六题10分，最后一题40分）
+                const points = currentLevel === 6 ? 40 : 10;
+                score += points;
+                
+                // 移动到下一题或结束游戏
+                if (currentLevel < gameData.length - 1) {
+                    currentLevel++;
+                    selectedOption = null;
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            } else {
+                errorElement.textContent = '回答错误！请再试一次。';
+                
+                // 如果是最后一题（告白题）答错，直接结束游戏
+                if (questionData.special) {
+                    showResult();
+                }
+            }
+        }
+        
+        // 显示结果
+        function showResult() {
+            const questionContainer = document.getElementById('question-container');
+            questionContainer.style.display = 'none';
+            resultElement.style.display = 'block';
+            
+            finalScoreElement.textContent = `${score}分`;
+            
+            // 根据得分显示不同消息
+            if (score === 100) {
+                resultMessage.textContent = '太棒了！你不仅知识渊博，还接受了我！';
+                emojiElement.textContent = '🥰❤️';
+            } else if (score >= 60) {
+                resultMessage.textContent = '恭喜！你获得了不错的分数！';
+                emojiElement.textContent = '🎉👍';
+            } else if (score >= 40) {
+                resultMessage.textContent = '不错的尝试！知识就是力量，继续努力吧！';
+                emojiElement.textContent = '🙂';
+            } else {
+                resultMessage.textContent = '再接再厉，坚持学习终会成功！';
+                emojiElement.textContent = '😢';
+            }
+            
+            // 更新进度条到100%
+            progressBar.style.width = '100%';
+        }
+        
+        // 事件监听
+        submitBtn.addEventListener('click', submitAnswer);
+        restartBtn.addEventListener('click', () => {
+            const questionContainer = document.getElementById('question-container');
+            questionContainer.style.display = 'block';
+            initGame();
+        });
+        
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>
